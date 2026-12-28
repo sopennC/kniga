@@ -1,0 +1,5 @@
+// книга лежит в закрытом репозитории; токен хранится только на этом устройстве и уходит только на api.github.com
+window.kniga=(()=>{const API='https://api.github.com/repos/sopennC/shemotehnika/contents/',S=localStorage;
+const get=async(p,t,type)=>{const r=await fetch(API+p,{cache:'no-store',headers:{Authorization:'Bearer '+t,Accept:'application/vnd.github.'+type}});if(r.status===401)throw Error('token');if(r.status===403||r.status===404)throw Error('repo');if(!r.ok)throw Error('net');return r};
+const load=async t=>{const f=(await(await get('',t,'json')).json()).find(f=>f.name==='index.html');if(!f)throw Error('repo');if(f.sha!==S.getItem('kniga-sha')||!await caches.match('./book')){const html=await(await get('index.html',t,'raw+json')).text();if(!html.trimEnd().endsWith('</html>'))throw Error('net');await(await caches.open('book')).put('./book',new Response(html,{headers:{'content-type':'text/html; charset=utf-8'}}))}S.setItem('kniga-sha',f.sha);S.setItem('kniga-token',t)};
+return{load,update:()=>{const t=S.getItem('kniga-token');if(t)load(t).catch(()=>{})}}})();
